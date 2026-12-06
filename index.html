@@ -6,12 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Let's Draw!</title>
 <style>
-:root{--r:#ff453a;--o:#ff9f0a;--y:#ffd60a;--g:#30d158;--b:#0a84ff;--p:#bf5af2;--k:#ff6fae;--ink:#1d2a44}
+:root{--r:#ff453a;--o:#ff9f0a;--y:#ffd60a;--g:#30d158;--b:#0a84ff;--p:#bf5af2;--k:#ff6fae;--ink:#1d2a44;--orange:#ff7a00}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:ui-rounded,"SF Pro Rounded","Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:var(--ink);background:#e6f7ff;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
-button:disabled{opacity:.4;cursor:default}
 .screen{position:fixed;inset:0;display:none;flex-direction:column;
   padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
   background:linear-gradient(#e6f7ff,#fffbe9 60%,#e9ffd9)}
@@ -20,7 +19,7 @@ button:disabled{opacity:.4;cursor:default}
 .bar h1{flex:1;margin:0;text-align:center;font-size:clamp(22px,6vw,34px);font-weight:900;letter-spacing:.3px}
 .round{width:56px;height:56px;border-radius:50%;background:#fff;font-size:26px;line-height:1;flex:none;box-shadow:0 4px 0 rgba(29,42,68,.18);display:grid;place-items:center}
 .round.ghost{visibility:hidden}
-.round:active,.big:active,.card:active,.size:active,.mini:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(29,42,68,.18)}
+.round:active,.card:active,.size:active,.mini:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(29,42,68,.18)}
 .sub{text-align:center;font-size:clamp(15px,4.2vw,20px);font-weight:700;opacity:.7;margin:2px 0 10px}
 
 /* home */
@@ -30,6 +29,7 @@ button:disabled{opacity:.4;cursor:default}
 .size small{display:block;font-size:.5em;font-weight:700;opacity:.92;margin-top:2px}
 
 /* list */
+.fill{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;max-width:960px;margin:0 auto;width:100%;padding:4px 4px 16px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(5,1fr)}}
 .card{background:#fff;border-radius:24px;padding:10px 10px 12px;box-shadow:0 6px 0 rgba(29,42,68,.14);display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -37,22 +37,20 @@ button:disabled{opacity:.4;cursor:default}
 .card b{font-size:clamp(15px,4vw,19px);text-align:center}
 .card .n{font-size:.78em;opacity:.55;font-weight:700}
 
-/* draw */
+/* draw: dotted picture + swipe */
 .stage{flex:none;width:min(86vw,46vh,480px);aspect-ratio:1;margin:0 auto;background:#fff;border-radius:28px;box-shadow:0 6px 0 rgba(29,42,68,.14);overflow:hidden;
-  background-image:radial-gradient(#e4eaf4 1.3px,transparent 1.4px);background-size:22px 22px}
+  touch-action:none;background-image:radial-gradient(#eef2f8 1.3px,transparent 1.4px);background-size:22px 22px}
 .stage svg{width:100%;height:100%;display:block}
-.now{}
-.dot-start{animation:pulse 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-@keyframes pulse{50%{transform:scale(1.4)}}
+.tgt{animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{transform:scale(1.35)}}
 .card-step{flex:none;background:#fff;border-radius:24px;padding:12px 16px 14px;margin:12px auto 0;max-width:640px;width:100%;box-shadow:0 5px 0 rgba(29,42,68,.12)}
 .row1{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .stepno{font-size:15px;font-weight:900;opacity:.6}
 .tag{display:inline-block;border-radius:99px;padding:3px 11px;color:#fff;font-size:14px;font-weight:900;margin-left:4px}
 .txt{font-size:clamp(20px,5.6vw,28px);font-weight:800;line-height:1.3;margin:8px 0 4px;min-height:2.6em}
+.hint{font-size:clamp(15px,4.2vw,18px);font-weight:800;color:var(--orange)}
 .mini{background:#eef4ff;border-radius:99px;padding:6px 14px;font-weight:900;font-size:15px;color:var(--b)}
-.navrow{flex:none;display:flex;gap:12px;max-width:640px;width:100%;margin:12px auto 0}
-.big{flex:1;height:66px;border-radius:24px;font-size:clamp(20px,5vw,26px);font-weight:900;color:#fff;box-shadow:0 6px 0 rgba(29,42,68,.2)}
-.dots{flex:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px auto 0;max-width:640px}
+.dots{flex:none;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:12px auto 0;max-width:640px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#d3dbe8}
 .dot.done{background:#8fd9a6}
 .dot.on{background:var(--g);transform:scale(1.3)}
@@ -99,7 +97,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="fill"><div class="grid" id="grid"></div></div>
 </section>
 
-<!-- DRAW: step by step guide -->
+<!-- DRAW: dotted picture, swipe along the orange dots -->
 <section id="draw" class="screen">
   <div class="bar">
     <button class="round" onclick="show('list')" aria-label="Back to pictures">‹</button>
@@ -117,12 +115,8 @@ button:disabled{opacity:.4;cursor:default}
         <button class="mini" onclick="speakCurrent()">🔊 Listen</button>
       </span>
     </div>
+    <div class="hint">👆 Swipe along the orange dots</div>
     <div class="txt" id="stepText"></div>
-  </div>
-
-  <div class="navrow" id="navRow">
-    <button class="big" id="prev" style="background:var(--o)" onclick="prevStep()">◀ Back</button>
-    <button class="big" id="next" style="background:var(--g)" onclick="nextStep()">Next ▶</button>
   </div>
 
   <div class="dots" id="dots"></div>
@@ -474,12 +468,15 @@ large:[
 
 const LABEL={small:"Small",medium:"Medium",large:"Large"};
 const COLORS=['#ff453a','#ff9f0a','#30d158','#0a84ff','#bf5af2','#ff6fae','#40c8e0','#c99a00'];
+const ORANGE='#ff7a00', INK='#1d2a44';
 const TYPE={straight:['Straight line','➖','#0a84ff'],slant:['Slant line','↗️','#ff7a00'],curve:['Curve','〰️','#bf5af2'],circle:['Circle','⭕','#22a84a']};
+const SPACING=3.4;   // distance between dots
+const TOL=8.5;       // how close the finger must be to a dot (in picture units)
 
 // Normalise: each step -> {t: text, sh: [shapes]}
 for(const k in RAW){ RAW[k].forEach(d=>{ d.steps=d.steps.map(s=>({t:s[0],sh:s.slice(1)})); }); }
 
-/* ---------- geometry helpers ---------- */
+/* ---------- geometry ---------- */
 function shapeType(s){
   if(s[0]==='o') return 'circle';
   if(s[0]==='q') return 'curve';
@@ -492,42 +489,56 @@ function shapeD(s){
   const cx=s[1], cy=s[2], r=s[3];
   return `M${cx} ${cy-r}A${r} ${r} 0 1 0 ${cx} ${cy+r}A${r} ${r} 0 1 0 ${cx} ${cy-r}`;
 }
-function startPt(s){
-  if(s[0]==='o') return [s[1], s[2]-s[3]];
-  return [s[1], s[2]];
+// dense polyline along a shape
+function densePts(s){
+  if(s[0]==='l') return [[s[1],s[2]],[s[3],s[4]]];
+  const a=[];
+  if(s[0]==='q'){
+    const N=80;
+    for(let i=0;i<=N;i++){ const t=i/N,u=1-t;
+      a.push([u*u*s[1]+2*u*t*s[3]+t*t*s[5], u*u*s[2]+2*u*t*s[4]+t*t*s[6]]); }
+    return a;
+  }
+  const cx=s[1], cy=s[2], r=s[3], N=120;   // circle, clockwise from the top
+  for(let i=0;i<=N;i++){ const th=-Math.PI/2+2*Math.PI*i/N; a.push([cx+r*Math.cos(th), cy+r*Math.sin(th)]); }
+  return a;
 }
-function labelsOf(step){
-  const out=[];
-  step.sh.forEach(s=>{ const t=shapeType(s); if(!out.includes(t)) out.push(t); });
+// place dots at equal spacing along a dense polyline
+function resample(poly,sp){
+  const out=[[poly[0][0],poly[0][1]]];
+  let left=sp;
+  for(let i=1;i<poly.length;i++){
+    const [x0,y0]=poly[i-1], [x1,y1]=poly[i];
+    const segLen=Math.hypot(x1-x0,y1-y0);
+    if(segLen===0) continue;
+    let pos=0;
+    while(segLen-pos>=left){
+      pos+=left; const t=pos/segLen;
+      out.push([x0+(x1-x0)*t, y0+(y1-y0)*t]);
+      left=sp;
+    }
+    left-=segLen-pos;
+  }
+  const last=poly[poly.length-1], lp=out[out.length-1];
+  if(Math.hypot(last[0]-lp[0],last[1]-lp[1])>sp*0.45) out.push([last[0],last[1]]);
   return out;
 }
-/* Build SVG content. cur = index of step being drawn; -1 = whole picture; steps.length = all done */
-function svgInner(steps,cur){
-  let o='';
-  steps.forEach((st,i)=>{
-    const col=COLORS[i%COLORS.length];
-    st.sh.forEach(s=>{
-      const d=shapeD(s);
-      if(cur<0 || i<cur){
-        o+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
-      } else if(i===cur){
-        o+=`<path class="now" d="${d}" fill="none" stroke="${col}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-      } else {
-        o+=`<path d="${d}" fill="none" stroke="#c4cedd" stroke-width="2" stroke-dasharray="1.2 2" stroke-linecap="round"/>`;
-      }
-    });
-  });
-  if(cur>=0 && cur<steps.length){
-    steps[cur].sh.forEach(s=>{
-      const [x,y]=startPt(s);
-      o+=`<circle class="dot-start" cx="${x}" cy="${y}" r="3.8" fill="#30d158" stroke="#fff" stroke-width="1.3"/>`;
-    });
-  }
-  return o;
+// dots for one step, in the order the kid must swipe them
+function stepDots(st){
+  if(st._d) return st._d;
+  const out=[];
+  st.sh.forEach((s,si)=>{ resample(densePts(s),SPACING).forEach(p=>out.push({x:p[0],y:p[1],s:si})); });
+  return (st._d=out);
+}
+function segDist(p,a,b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], L2=dx*dx+dy*dy;
+  let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0;
+  t=Math.max(0,Math.min(1,t));
+  return Math.hypot(p[0]-(a[0]+t*dx), p[1]-(a[1]+t*dy));
 }
 
 /* ---------- state ---------- */
-let size='small', idx=0, step=0, soundOn=true;
+let size='small', idx=0, step=0, prog=0, drawing=false, busy=false, last=null, soundOn=true;
 const cur=()=>RAW[size][idx];
 
 function show(id){
@@ -546,70 +557,142 @@ function initHome(){
   document.getElementById('cntLarge').textContent=countRange('large');
 }
 
-/* ---------- list ---------- */
+/* ---------- list (colored preview of each picture) ---------- */
+function preview(d){
+  let o='';
+  d.steps.forEach((st,i)=>st.sh.forEach(s=>{
+    o+=`<path d="${shapeD(s)}" fill="none" stroke="${COLORS[i%COLORS.length]}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }));
+  return o;
+}
 function openSize(sz){
   size=sz;
   document.getElementById('listTitle').textContent=`${LABEL[sz]} pictures`;
   document.getElementById('grid').innerHTML=RAW[sz].map((d,i)=>
     `<button class="card" onclick="openDraw(${i})" aria-label="Draw ${d.name}">
-       <svg viewBox="0 0 100 100" aria-hidden="true">${svgInner(d.steps,-1)}</svg>
+       <svg viewBox="0 0 100 100" aria-hidden="true">${preview(d)}</svg>
        <b>${d.icon} ${d.name}</b>
        <span class="n">${d.steps.length} steps</span>
      </button>`).join('');
   show('list');
 }
 
-/* ---------- draw ---------- */
+/* ---------- drawing screen ---------- */
+// Whole picture as black dots; finished steps as solid lines; current step as orange dots
+function svgInner(){
+  const d=cur(), N=d.steps.length;
+  let o='';
+  d.steps.forEach((st,i)=>{
+    const col=COLORS[i%COLORS.length];
+    if(i<step){
+      st.sh.forEach(s=>o+=`<path d="${shapeD(s)}" fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`);
+    } else if(i>step){
+      stepDots(st).forEach(p=>o+=`<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="0.9" fill="${INK}"/>`);
+    }
+  });
+  if(step<N){
+    const pts=stepDots(d.steps[step]);
+    // part the kid has already swiped: solid orange line, one piece per shape
+    const groups={};
+    for(let k=0;k<prog;k++){ (groups[pts[k].s] ||= []).push(pts[k]); }
+    Object.values(groups).forEach(g=>{
+      if(g.length>1) o+=`<path d="M${g.map(p=>p.x.toFixed(2)+' '+p.y.toFixed(2)).join('L')}" fill="none" stroke="${ORANGE}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+    });
+    // dots still to swipe: orange; the next one pulses
+    for(let k=prog;k<pts.length;k++){
+      const p=pts[k];
+      o+=`<circle cx="${p.x.toFixed(2)}" cy="${p.y.toFixed(2)}" r="${k===prog?2.1:1.6}" fill="${ORANGE}"${k===prog?' class="tgt"':''}/>`;
+    }
+    // arrow showing the swipe direction
+    if(prog<pts.length){
+      const a=pts[Math.min(prog+2,pts.length-1)], b=pts[prog];
+      let ux=a.x-b.x, uy=a.y-b.y;
+      if(Math.hypot(ux,uy)<0.01){ ux=1; uy=0; }
+      const L=Math.hypot(ux,uy); ux/=L; uy/=L;
+      // place the arrow just to the side of the line, pointing along it
+      const cx=b.x+uy*6, cy=b.y-ux*6;
+      const tipX=cx+ux*3.2, tipY=cy+uy*3.2;
+      const bx=cx-ux*2.4, by=cy-uy*2.4, px=-uy*2.6, py=ux*2.6;
+      o+=`<path d="M${tipX.toFixed(2)} ${tipY.toFixed(2)}L${(bx+px).toFixed(2)} ${(by+py).toFixed(2)}L${(bx-px).toFixed(2)} ${(by-py).toFixed(2)}Z" fill="${ORANGE}" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/>`;
+    }
+  }
+  return o;
+}
+function paintStage(){
+  document.getElementById('stage').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${svgInner()}</svg>`;
+}
+function pointIn(e){
+  const r=document.querySelector('#stage svg').getBoundingClientRect();
+  return [(e.clientX-r.left)/r.width*100, (e.clientY-r.top)/r.height*100];
+}
+
+// The kid swipes forward: each dot is "collected" when the finger passes over it.
+function advance(a,b){
+  const pts=stepDots(cur().steps[step]);
+  let moved=false;
+  while(prog<pts.length && segDist([pts[prog].x,pts[prog].y],a,b)<TOL){ prog++; moved=true; }
+  if(moved){
+    paintStage();
+    if(prog>=pts.length) stepDone();
+  }
+}
+function stepDone(){
+  busy=true; drawing=false;
+  const N=cur().steps.length;
+  setTimeout(()=>{
+    step++; prog=0; busy=false;
+    if(step>=N) finish(); else render('Great job! ');
+  },600);
+}
+
+const stage=document.getElementById('stage');
+stage.addEventListener('pointerdown',e=>{
+  if(busy||step>=cur().steps.length) return;
+  drawing=true; stage.setPointerCapture(e.pointerId);
+  last=pointIn(e); advance(last,last);
+});
+stage.addEventListener('pointermove',e=>{
+  if(!drawing||busy) return;
+  const p=pointIn(e); advance(last,p); last=p;
+});
+const endSwipe=()=>{ drawing=false; };
+stage.addEventListener('pointerup',endSwipe);
+stage.addEventListener('pointercancel',endSwipe);
+
 function openDraw(i){
-  idx=i; step=0;
+  idx=i; step=0; prog=0; busy=false;
   document.getElementById('drawTitle').textContent=`${cur().icon} ${cur().name}`;
   show('draw');
-  renderDraw();
+  render();
 }
-function restartDraw(){ step=0; setDoneVisible(false); renderDraw(); }
+function restartDraw(){ step=0; prog=0; busy=false; render(); }
 
-function animateNow(){
-  document.querySelectorAll('#stage .now').forEach(p=>{
-    const L=p.getTotalLength();
-    p.style.strokeDasharray=L;
-    p.style.strokeDashoffset=L;
-    p.getBoundingClientRect();
-    p.style.transition='stroke-dashoffset .9s ease-out';
-    p.style.strokeDashoffset=0;
-  });
-}
 function setDoneVisible(v){
   document.getElementById('done').style.display=v?'block':'none';
   document.getElementById('stepCard').style.display=v?'none':'';
-  document.getElementById('navRow').style.display=v?'none':'';
   document.getElementById('dots').style.display=v?'none':'';
 }
-function renderDraw(){
+function render(prefix=''){
   const d=cur(), N=d.steps.length, st=d.steps[step];
-  document.getElementById('stage').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${svgInner(d.steps,step)}</svg>`;
-  animateNow();
+  paintStage();
   document.getElementById('stepNo').textContent=`Step ${step+1} of ${N}`;
   document.getElementById('tags').innerHTML=labelsOf(st).map(t=>
     `<span class="tag" style="background:${TYPE[t][2]}">${TYPE[t][1]} ${TYPE[t][0]}</span>`).join(' ');
   document.getElementById('stepText').textContent=st.t;
   document.getElementById('dots').innerHTML=d.steps.map((_,i)=>
     `<span class="dot ${i<step?'done':''} ${i===step?'on':''}"></span>`).join('');
-  document.getElementById('prev').disabled=(step===0);
-  document.getElementById('next').textContent=(step===N-1)?'Finish ⭐':'Next ▶';
   setDoneVisible(false);
-  speak(`Step ${step+1}. ${st.t}`);
+  speak(`${prefix}Step ${step+1}. ${st.t}`);
 }
-function nextStep(){
-  const N=cur().steps.length;
-  if(step<N-1){ step++; renderDraw(); }
-  else { finish(); }
+function labelsOf(step){
+  const out=[];
+  step.sh.forEach(s=>{ const t=shapeType(s); if(!out.includes(t)) out.push(t); });
+  return out;
 }
-function prevStep(){ if(step>0){ step--; renderDraw(); } }
 function finish(){
   const d=cur();
-  document.getElementById('stage').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${svgInner(d.steps,d.steps.length)}</svg>`;
+  paintStage();
   document.getElementById('doneTitle').textContent=`You drew a ${d.name}! 🎉`;
-  document.getElementById('dots').innerHTML=d.steps.map(()=>`<span class="dot done"></span>`).join('');
   setDoneVisible(true);
   speak(`Well done! You drew a ${d.name}!`);
 }
@@ -636,13 +719,6 @@ function speak(t){
   s.speak(u);
 }
 function stopSpeak(){ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }
-
-/* keyboard: arrows move through steps */
-document.addEventListener('keydown',e=>{
-  if(!document.getElementById('draw').classList.contains('on')) return;
-  if(e.key==='ArrowRight'||e.key==='Enter') nextStep();
-  if(e.key==='ArrowLeft') prevStep();
-});
 
 initHome();
 </script>
